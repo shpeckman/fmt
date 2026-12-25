@@ -13,7 +13,13 @@ On x86_64 Linux, this installs the latest release to `~/.local/bin/fmt`:
 curl -fsSL https://github.com/shpeckman/fmt/releases/latest/download/install.sh | sh
 ```
 
-Options go after `sh -s --`: `--prefix /opt/fmt` installs elsewhere, `--force` replaces an installed version. The program needs glibc, PCRE2, the Boehm GC and `libgcc_s`; the script checks for them before it installs anything.
+To update, run it with `--force`, which replaces the installed version:
+
+```sh
+curl -fsSL https://github.com/shpeckman/fmt/releases/latest/download/install.sh | sh -s -- --force
+```
+
+To install elsewhere, add `--prefix /opt/fmt` after `sh -s --`, also when you update. The program needs glibc, PCRE2, the Boehm GC and `libgcc_s`; the script checks for them before it installs anything.
 
 The installed `fmt` hides the `fmt` of GNU coreutils where its directory comes first in `PATH`.
 
