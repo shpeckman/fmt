@@ -2,17 +2,19 @@
 
 require "option_parser"
 require "../fmt"
+require "./files"
 require "./progress"
 
 module Fmt
   # :nodoc:
   module CLI
     private BANNER = <<-TEXT
-      Usage: fmt [options] [file ...]
+      Usage: fmt [options] [file | folder ...]
 
       Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files in place, and Rust, C, C++,
       fish, Python, Zig, Go, shell, JavaScript and TypeScript files with the formatter of the language, if it is
-      installed. Without a file, or for `-`, formats standard input to standard output.
+      installed. In a folder, formats all of these files that `.gitignore` does not hide, also in the folders below it.
+      Without a file, or for `-`, formats standard input to standard output.
 
       TEXT
 
@@ -46,10 +48,15 @@ module Fmt
     def self.run(args : Array(String), input : IO, output : IO, error : IO) : Int32
       check = help = version = false
       type = nil
+      excluded = [] of String
       parser = OptionParser.new do |options|
         options.banner = BANNER
         options.on("-c", "--check", "List files that need formatting instead of writing them; exit with 1 if any") do
           check = true
+        end
+        options.on("-e PATTERN", "--exclude PATTERN", "Leave out the files and folders that match, written as in " \
+                                                      ".gitignore; can be repeated") do |pattern|
+          excluded << pattern
         end
         options.on("-t TYPE", "--type TYPE", "Format as this file type, such as rst, instead of by the extension; " \
                                              "standard input is md by default") do |name|
@@ -80,8 +87,15 @@ module Fmt
       status = SUCCESS
       # Text typed as standard input would mix with the progress line.
       visible = Progress.supported?(error) && !paths.includes?(STANDARD_INPUT)
-      Progress.show(error, paths.size, visible: visible) do |progress|
-        paths.each do |path|
+      files = find(paths, excluded, type)
+      files.problems.each do |problem|
+        error.puts "fmt: #{problem.path}: #{problem.message}"
+        status = FAILURE
+      end
+      missing = Hash(String, Int32).new(0)
+      Progress.show(error, files.found.size, visible: visible) do |progress|
+        files.found.each do |file|
+          path = file.path
           progress.start(path)
           if path == STANDARD_INPUT
             changed = format_input(input, output, check, type)
@@ -91,11 +105,46 @@ module Fmt
           end
           status = Math.max(status, UNFORMATTED) if check && changed
         rescue problem : IO::Error | ArgumentError
-          progress.aside { error.puts "fmt: #{path}: #{problem.message}" }
+          if problem.is_a?(Tool::Missing) && !file.named
+            missing[problem.command] += 1
+          else
+            progress.aside { error.puts "fmt: #{file.path}: #{problem.message}" }
+          end
           status = FAILURE
         end
       end
+      missing.each do |command, count|
+        error.puts "fmt: #{command} is not installed (#{count} #{count == 1 ? "file" : "files"})"
+      end
       status
+    end
+
+    private def self.find(paths : Array(String), excluded : Array(String), type : String?) : Files
+      files = Files.new(excluded) { |path| known?(path) }
+      paths.each do |path|
+        if path == STANDARD_INPUT
+          files.found << Files::Found.new(path, named: true)
+        elsif type && File.directory?(path)
+          files.problems << Files::Problem.new(path, "--type needs a file, not a folder")
+        else
+          files.add(path)
+        end
+      end
+      files
+    end
+
+    # Returns whether the file at *path* in a folder is of a known type.
+    private def self.known?(path : String) : Bool
+      type = File.extname(path).downcase
+      return true if FORMATTERS.has_key?(type) || Tool.for(type)
+      SECTION.matches?(type) && man_page?(path)
+    end
+
+    # Rotated logs and versioned libraries end in a number as well, but only man pages start with a request or a comment.
+    private def self.man_page?(path : String) : Bool
+      File.open(path, &.read_char).in?('.', '\'')
+    rescue IO::Error | InvalidByteSequenceError
+      false
     end
 
     # Returns whether formatting changes the text of *input*.
@@ -114,6 +163,7 @@ module Fmt
 
     # Formats the file at *path*, without writing it if *check*, and returns whether formatting changes it.
     private def self.format_file(path : String, check : Bool, type : String?) : Bool
+      raise ArgumentError.new("no such file or folder") unless File.exists?(path)
       formatter = formatter(type || File.extname(path).downcase, path)
       source = File.read(path)
       formatted = formatter.call(source)

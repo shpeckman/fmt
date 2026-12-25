@@ -147,11 +147,20 @@ describe Fmt::CLI do
     error.should start_with "fmt: -: not a file type fmt knows"
   end
 
+  it "reports paths that do not exist" do
+    cli(["/nonexistent/a.md"]).should eq({2, "", "fmt: /nonexistent/a.md: no such file or folder\n"})
+    cli(["/nonexistent"]).should eq({2, "", "fmt: /nonexistent: no such file or folder\n"})
+  end
+
   it "reports files it cannot read" do
-    status, output, error = cli(["--check", "/nonexistent/a.md"])
-    status.should eq 2
-    output.should be_empty
-    error.should start_with "fmt: /nonexistent/a.md: "
+    with_file("a.md", TABLE) do |path|
+      File.chmod(path, 0o000)
+      status, output, error = cli(["--check", path])
+      status.should eq 2
+      output.should be_empty
+      error.should start_with "fmt: #{path}: "
+      error.should contain "Permission denied"
+    end
   end
 
   it "reports wrong flags" do
@@ -166,5 +175,42 @@ describe Fmt::CLI do
     status, output, _ = cli(["--help"])
     status.should eq 0
     output.should contain "--check"
+  end
+
+  it "formats the files in a folder" do
+    with_file("a.md", TABLE) do |path|
+      folder = File.dirname(path)
+      File.write(File.join(folder, "notes.txt"), "x")
+      File.write(File.join(folder, "app.log.1"), "x  \n")
+      File.write(File.join(folder, "page.1"), ".TH A 1  \n")
+      page = File.join(folder, "page.1")
+      cli(["--check", folder]).should eq({1, "#{path}\n#{page}\n", ""})
+      cli(["--check", "--exclude", "*.1", folder]).should eq({1, "#{path}\n", ""})
+      cli([folder]).should eq({0, "#{path}\n#{page}\n", ""})
+      File.read(path).should eq ALIGNED
+      cli([folder]).should eq({0, "", ""})
+    end
+  end
+
+  it "reports a missing tool once for a folder" do
+    with_file("a.fish", "echo a") do |path|
+      folder = File.dirname(path)
+      File.write(File.join(folder, "b.fish"), "echo b")
+      before = ENV["PATH"]?
+      ENV["PATH"] = "/nonexistent"
+      begin
+        cli([folder]).should eq({2, "", "fmt: fish_indent is not installed (2 files)\n"})
+      ensure
+        ENV["PATH"] = before
+      end
+    end
+  end
+
+  it "refuses a type for a folder" do
+    with_file("a.md", TABLE) do |path|
+      folder = File.dirname(path)
+      cli(["--type", "md", folder]).should eq({2, "", "fmt: #{folder}: --type needs a file, not a folder\n"})
+      File.read(path).should eq TABLE
+    end
   end
 end

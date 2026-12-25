@@ -34,17 +34,20 @@ make uninstall               # same PREFIX
 
 ```sh
 fmt README.md docs/usage.md  # format files in place, print the changed ones
+fmt .                        # format all files in this folder and the folders below it
 fmt --check README.md        # change nothing, exit 1 if the file needs formatting
+fmt --exclude 'spec/data' .  # leave out what matches
 fmt < draft.md               # format standard input to standard output
 fmt --type rst < draft.rst   # the same for reStructuredText
 ```
 
-| Option                   | Meaning                                                              |
-|--------------------------|----------------------------------------------------------------------|
-| `-c`, `--check`          | List the files that need formatting instead of writing them          |
-| `-t TYPE`, `--type TYPE` | Format as this file type, such as `rst`, instead of by the extension |
-| `--version`              | Print `fmt <version>`                                                |
-| `-h`, `--help`           | Help                                                                 |
+| Option                            | Meaning                                                              |
+|-----------------------------------|----------------------------------------------------------------------|
+| `-c`, `--check`                   | List the files that need formatting instead of writing them          |
+| `-e PATTERN`, `--exclude PATTERN` | Leave out the files and folders that match; can be repeated          |
+| `-t TYPE`, `--type TYPE`          | Format as this file type, such as `rst`, instead of by the extension |
+| `--version`                       | Print `fmt <version>`                                                |
+| `-h`, `--help`                    | Help                                                                 |
 
 | Status | Meaning                                       |
 |--------|-----------------------------------------------|
@@ -52,8 +55,27 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
+### Folders
+
+In a folder, `fmt` formats every file with a known extension, also in the folders below it. It leaves out:
+
+- what git ignores: `.gitignore` files, `.git/info/exclude` and your global ignore file, even for files that git tracks
+- `node_modules`, `.git` and the folders of other version control systems, and `lib` next to a `shard.yml`
+- symbolic links
+- what `--exclude` matches. The patterns are written as in `.gitignore` and are relative to the current folder, so quote them: `-e '*.json' -e /docs/old`
+
+What you name yourself is formatted even if `.gitignore` hides it: `fmt dist/notes.md`, or `fmt dist` for the whole folder. Other rules
+still apply inside that folder. `--exclude` also leaves out what you name.
+
+`fmt --check .` shows what would change. JSON files with comments, such as many a `tsconfig.json`, are reported as errors; leave them out with
+`--exclude`. A program that is not installed is reported once, with the number of files that need it.
+
+### Progress
+
 In a terminal, a run that takes longer than half a second shows the current file on standard error, such as `[12/340] src/app.ts`. The
 line disappears at the end. Rex, Ghostty, WezTerm, iTerm2, Windows Terminal and ConEmu also show the progress in their own progress bar.
+
+### File types
 
 Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc`, `.cr`, `.json`, a manual section such as
 `.1` or `.3p`, or an extension listed under [Other languages](#other-languages), unless `--type` is given. Standard input is Markdown by default.
