@@ -59,9 +59,9 @@ describe Fmt::CLI do
   end
 
   it "refuses other files and goes on with the next" do
-    with_file("a.cr", TABLE) do |other|
+    with_file("a.txt", TABLE) do |other|
       with_file("a.md", TABLE) do |path|
-        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc, .man, .mdoc, .1 to .9\n"})
+        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc, .man, .mdoc, .cr, .1 to .9\n"})
         File.read(other).should eq TABLE
         File.read(path).should eq ALIGNED
       end
@@ -93,13 +93,29 @@ describe Fmt::CLI do
     end
   end
 
+  it "formats Crystal files" do
+    with_file("a.cr", "a  =  1") do |path|
+      cli([path]).should eq({0, "#{path}\n", ""})
+      File.read(path).should eq "a = 1\n"
+    end
+  end
+
+  it "keeps a file with a syntax error" do
+    with_file("a.cr", "def  a(") do |path|
+      status, output, error = cli([path])
+      {status, output}.should eq({2, ""})
+      error.should start_with "fmt: #{path}: syntax error at 1:"
+      File.read(path).should eq "def  a("
+    end
+  end
+
   it "formats as the type given with --type" do
     cli(["--type", "rst"], "Title\n=======\n").should eq({0, "Title\n=====\n", ""})
     with_file("a.txt", "Title\n=======\n") do |path|
       cli(["-t", ".RST", path]).should eq({0, "#{path}\n", ""})
       File.read(path).should eq "Title\n=====\n"
     end
-    status, _, error = cli(["-t", "cr"], TABLE)
+    status, _, error = cli(["-t", "txt"], TABLE)
     status.should eq 2
     error.should start_with "fmt: -: not a file type fmt knows"
   end

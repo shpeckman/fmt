@@ -1,7 +1,7 @@
 # fmt
 
 Formats Markdown, reStructuredText, AsciiDoc and man page files in place: tables, headings, lists, blank lines and
-whitespace. The files render the same as before.
+whitespace. The files render the same as before. Crystal files are formatted as `crystal tool format` does.
 
 ## Install
 
@@ -50,7 +50,7 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
-Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc` or a manual section such as
+Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc`, `.cr` or a manual section such as
 `.1` or `.3p`, unless `--type` is given. Standard input is Markdown by default.
 
 ## Markdown
@@ -121,6 +121,12 @@ becomes
 - Macro definitions, tables, equations and everything below a request that changes the syntax are kept as they are.
 - Compressed pages, such as `cat.1.gz`, are not read.
 
+## Crystal
+
+- The formatter of the Crystal compiler is built in, so `crystal` need not be installed.
+- It knows the syntax of the Crystal version that built `fmt`.
+- A file with a syntax error is reported and left as it is.
+
 ## Library
 
 ```crystal
@@ -130,6 +136,7 @@ Fmt::Markdown.format("| a | b |\n|-|-|\n| long | c |\n")
 Fmt::RestructuredText.format("Title\n========\nText\n")
 Fmt::AsciiDoc.format("== Title\nText\n")
 Fmt::Man.format(".TH CAT 1\n.SH NAME\n\ncat\n")
+Fmt::Crystal.format("a  =  1\n")
 ```
 
 ## License

@@ -9,8 +9,8 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown, reStructuredText, AsciiDoc and man page files in place. Without a file, or for `-`, formats
-      standard input to standard output.
+      Formats Markdown, reStructuredText, AsciiDoc, man page and Crystal files in place. Without a file, or for `-`,
+      formats standard input to standard output.
 
       TEXT
 
@@ -24,6 +24,7 @@ module Fmt
       ".asciidoc" => ->AsciiDoc.format(String),
       ".man"      => ->Man.format(String),
       ".mdoc"     => ->Man.format(String),
+      ".cr"       => ->Crystal.format(String),
     }
 
     # The extension of an installed man page is its section, such as `.1` or `.3p`.
