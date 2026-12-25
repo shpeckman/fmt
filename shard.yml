@@ -1,11 +1,11 @@
 name: fmt
-version: 0.3.0
+version: 0.4.0
 
 authors:
   - shpeckman
 
 description: |
-  Formats Markdown, reStructuredText and AsciiDoc files: tables, headings, lists, blank lines and whitespace.
+  Formats Markdown, reStructuredText, AsciiDoc and man page files: tables, headings, lists, blank lines and whitespace.
 
 targets:
   fmt:
