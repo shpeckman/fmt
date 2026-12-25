@@ -39,6 +39,12 @@ module Fmt
       width
     end
 
+    # Returns the columns of *text* with every character counted by itself and in at least one column, which is how
+    # reStructuredText measures titles or slightly more.
+    def self.by_character(text : String) : Int32
+      text.each_char.sum { |char| Math.max(of(char), 1) }
+    end
+
     # A cluster, such as a letter with accents or a joined emoji, is as wide as its widest character.
     private def self.of(grapheme : String::Grapheme) : Int32
       width = 0

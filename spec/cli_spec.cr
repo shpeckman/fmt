@@ -61,11 +61,29 @@ describe Fmt::CLI do
   it "refuses other files and goes on with the next" do
     with_file("a.cr", TABLE) do |other|
       with_file("a.md", TABLE) do |path|
-        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a Markdown file\n"})
+        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest\n"})
         File.read(other).should eq TABLE
         File.read(path).should eq ALIGNED
       end
     end
+  end
+
+  it "formats reStructuredText files" do
+    with_file("a.rst", "Title\n=====\n\n\nText") do |path|
+      cli([path]).should eq({0, "#{path}\n", ""})
+      File.read(path).should eq "Title\n=====\n\nText\n"
+    end
+  end
+
+  it "formats as the type given with --type" do
+    cli(["--type", "rst"], "Title\n=======\n").should eq({0, "Title\n=====\n", ""})
+    with_file("a.txt", "Title\n=======\n") do |path|
+      cli(["-t", ".RST", path]).should eq({0, "#{path}\n", ""})
+      File.read(path).should eq "Title\n=====\n"
+    end
+    status, _, error = cli(["-t", "cr"], TABLE)
+    status.should eq 2
+    error.should start_with "fmt: -: not a file type fmt knows"
   end
 
   it "reports files it cannot read" do

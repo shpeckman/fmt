@@ -1,11 +1,11 @@
 # src/fmt/markdown/body.cr
 
+require "../text"
+
 module Fmt::Markdown
   # :nodoc:
   # Splits a document into lines, without its front matter or byte order mark.
   module Body
-    BYTE_ORDER_MARK = "\uFEFF"
-
     # Opening lines of front matter with the lines that close it.
     private FRONT_MATTER = { {"---", {"---", "..."}}, {"+++", {"+++", "+++"}} }
 
@@ -22,7 +22,7 @@ module Fmt::Markdown
 
     # Returns the offset after the front matter, or after the byte order mark if there is none.
     private def self.start(source : String) : Int32
-      start = source.starts_with?(BYTE_ORDER_MARK) ? BYTE_ORDER_MARK.bytesize : 0
+      start = source.starts_with?(Text::BYTE_ORDER_MARK) ? Text::BYTE_ORDER_MARK.bytesize : 0
       first = after_line(source, start)
       opening = line_at(source, start, first)
       _, closings = FRONT_MATTER.find { |line, _| line == opening } || return start

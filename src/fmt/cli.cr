@@ -9,7 +9,8 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown files in place. Without a file, or for `-`, formats standard input to standard output.
+      Formats Markdown and reStructuredText files in place. Without a file, or for `-`, formats standard input to
+      standard output.
 
       TEXT
 
@@ -17,10 +18,13 @@ module Fmt
     private FORMATTERS = {
       ".md"       => ->Markdown.format(String),
       ".markdown" => ->Markdown.format(String),
+      ".rst"      => ->RestructuredText.format(String),
+      ".rest"     => ->RestructuredText.format(String),
     }
 
-    # The path that stands for standard input, which is taken to be Markdown.
-    private STANDARD_INPUT = "-"
+    # The path that stands for standard input, and the file type it is taken for without `--type`.
+    private STANDARD_INPUT      = "-"
+    private STANDARD_INPUT_TYPE = ".md"
 
     # Exit statuses. `--check` tells files to format from errors by them.
     private SUCCESS     = 0
@@ -30,10 +34,15 @@ module Fmt
     # Runs the tool with the command line *args* and returns the exit status.
     def self.run(args : Array(String), input : IO, output : IO, error : IO) : Int32
       check = help = version = false
+      type = nil
       parser = OptionParser.new do |options|
         options.banner = BANNER
         options.on("-c", "--check", "List files that need formatting instead of writing them; exit with 1 if any") do
           check = true
+        end
+        options.on("-t TYPE", "--type TYPE", "Format as this file type, such as rst, instead of by the extension; " \
+                                             "standard input is md by default") do |name|
+          type = ".#{name.lchop('.').downcase}"
         end
         options.on("--version", "Show the version") { version = true }
         options.on("-h", "--help", "Show this help") { help = true }
@@ -59,7 +68,7 @@ module Fmt
       paths << STANDARD_INPUT if paths.empty?
       status = SUCCESS
       paths.each do |path|
-        changed = path == STANDARD_INPUT ? format_input(input, output, check) : format_file(path, output, check)
+        changed = path == STANDARD_INPUT ? format_input(input, output, check, type) : format_file(path, output, check, type)
         status = Math.max(status, UNFORMATTED) if check && changed
       rescue problem : IO::Error | ArgumentError
         error.puts "fmt: #{path}: #{problem.message}"
@@ -69,9 +78,10 @@ module Fmt
     end
 
     # Returns whether formatting changes the text of *input*.
-    private def self.format_input(input : IO, output : IO, check : Bool) : Bool
+    private def self.format_input(input : IO, output : IO, check : Bool, type : String?) : Bool
+      formatter = formatter(type || STANDARD_INPUT_TYPE)
       source = input.gets_to_end
-      formatted = Markdown.format(source)
+      formatted = formatter.call(source)
       changed = formatted != source
       if !check
         output.print formatted
@@ -82,14 +92,18 @@ module Fmt
     end
 
     # Formats the file at *path*, prints the path if that changes the file, and returns whether it does.
-    private def self.format_file(path : String, output : IO, check : Bool) : Bool
-      formatter = FORMATTERS[File.extname(path).downcase]? || raise ArgumentError.new("not a Markdown file")
+    private def self.format_file(path : String, output : IO, check : Bool, type : String?) : Bool
+      formatter = formatter(type || File.extname(path).downcase)
       source = File.read(path)
       formatted = formatter.call(source)
       return false if formatted == source
       File.write(path, formatted) unless check
       output.puts path
       true
+    end
+
+    private def self.formatter(type : String) : String -> String
+      FORMATTERS[type]? || raise ArgumentError.new("not a file type fmt knows: #{FORMATTERS.keys.join(", ")}")
     end
   end
 end
