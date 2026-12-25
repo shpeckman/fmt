@@ -7,7 +7,7 @@ require "./scanner"
 module Fmt::Markdown
   # :nodoc:
   # Aligns the columns of tables. Rows GitHub does not show in full (more cells than the header) and rows without a
-  # pipe stay as they are.
+  # pipe stay as they are, and so do tables whose header could be taken for a delimiter row once it moves.
   module Tables
     private record Cell, span : Span, width : Int32
     private record Column, alignment : Alignment, width : Int32
@@ -22,7 +22,7 @@ module Fmt::Markdown
       copied = 0
       String.build(source.bytesize + source.bytesize // 4) do |io|
         lines.each_with_index do |line, index|
-          next unless line.kind.header?
+          next if !line.kind.header? || Row.delimiters?(bytes, line.text)
           io.write bytes[copied...line.start]
           copied = write_table(io, bytes, lines, index)
         end
@@ -33,9 +33,10 @@ module Fmt::Markdown
     # Writes the table whose header is at *index* and returns the offset it ends at.
     private def self.write_table(io : IO, bytes : Bytes, lines : Array(Scanner::Line), index : Int32) : Int32
       header, delimiter = lines[index], lines[index + 1]
-      # Every line is in the containers of the delimiter row, so its prefix fits them all, except a header that opens
-      # a container itself, as in `- | a | b |`.
-      prefix = delimiter.prefix
+      # All lines are in the same containers, so one prefix fits them all, except a header that opens a container
+      # itself, as in `- | a | b |`. A header that begins its paragraph stays where it is, as it could slide into the
+      # item before it. One further down can be indented like code.
+      prefix = header.opens? || continues?(lines, index) ? delimiter.prefix : header.prefix
       alignments = Row.cells(bytes, delimiter.text).map { |cell| Alignment.at?(bytes, cell) || Alignment::None }
 
       entries = [Entry.new(header, header.opens? ? header.prefix : prefix, measure(bytes, header.text))]
@@ -67,6 +68,11 @@ module Fmt::Markdown
         io.write bytes[delimiter.stop...delimiter.next_start]
       end
       entries.size == 1 ? delimiter.next_start : entries.last.line.next_start
+    end
+
+    # Whether the line at *index*, which opens no container, goes on with a paragraph.
+    private def self.continues?(lines : Array(Scanner::Line), index : Int32) : Bool
+      index > 0 && (lines[index - 1].kind.paragraph? || lines[index - 1].kind.lazy?)
     end
 
     private def self.measure(bytes : Bytes, line : Span) : Array(Cell)

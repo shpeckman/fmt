@@ -24,6 +24,7 @@ describe Fmt::Markdown do
         | 80     | a wrong flag                                                       |
         | 124    | `--timeout` ran out, except in `confirm`                           |
         | 130    | aborted with ctrl+c                                                |
+
         EXPECTED
     end
 
@@ -49,7 +50,7 @@ describe Fmt::Markdown do
     end
 
     it "aligns a table right after a paragraph, up to the next block" do
-      expect_format "text\n#{TABLE}# Title\n", "text\n#{ALIGNED}# Title\n"
+      expect_format "text\n#{TABLE}# Title\n", "text\n#{ALIGNED}\n# Title\n"
     end
   end
 
@@ -116,19 +117,24 @@ describe Fmt::Markdown do
       expect_unchanged "| a | b |\n|-|\n"
       expect_unchanged "| a | b |\n\n|-|-|\n"
       expect_unchanged "| a | b |\n"
-      expect_unchanged "a | b\n- | -\nlong | c\n"
-      expect_unchanged ""
+      expect_format "a | b\n- | -\nlong | c\n", "a | b\n\n- | -\nlong | c\n"
+      expect_unchanged "text\n|-|\n| a | b |\n|-|-|\n"
+      expect_unchanged "text\n    |-|-|\n|-|-|\n| long | b |\n"
     end
 
-    it "keeps line endings, trailing spaces and a missing final newline" do
-      expect_format "text  \r\n\r\n| a | b |\r\n|-|-|\r\n| long | c |",
-        "text  \r\n\r\n| a    | b |\r\n|------|---|\r\n| long | c |"
+    it "keeps line endings" do
+      expect_format "text\r\n\r\n| a | b |\r\n|-|-|\r\n| long | c |",
+        "text\r\n\r\n| a    | b |\r\n|------|---|\r\n| long | c |\r\n"
     end
   end
 
   it "never turns a header into code by the indentation of its delimiter row" do
     formatted = Fmt::Markdown.format("| a | b |\n     |-|-|\n| long | c |\n")
     formatted.should_not start_with "    "
+  end
+
+  it "never moves a table into the list item before it" do
+    expect_format "1. ~~~\n| a | b |\n   |-|-|\n", "1. ~~~\n| a | b |\n|---|---|\n"
   end
 
   it "refuses text that is not UTF-8" do

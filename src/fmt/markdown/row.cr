@@ -14,10 +14,16 @@ module Fmt::Markdown
       while first < last && Span.blank?(bytes[first])
         first += 1
       end
-      while last > first && Span.blank?(bytes[last - 1])
+      Span.new(first, last).trim_end(bytes)
+    end
+
+    # Returns the span without the spaces and tabs at its end in *bytes*.
+    def trim_end(bytes : Bytes) : Span
+      last = stop
+      while last > start && Span.blank?(bytes[last - 1])
         last -= 1
       end
-      Span.new(first, last)
+      Span.new(start, last)
     end
 
     def self.blank?(byte : UInt8) : Bool
@@ -80,14 +86,17 @@ module Fmt::Markdown
 
     # Whether *line* is the delimiter row that makes *header* the header of a table.
     def self.delimiter?(bytes : Bytes, line : Span, header : Span) : Bool
-      return false unless piped?(bytes, line) && piped?(bytes, header)
+      return false unless delimiters?(bytes, line) && piped?(bytes, line) && piped?(bytes, header)
       columns = 0
-      each_cell(bytes, line) do |cell|
-        return false unless Alignment.at?(bytes, cell)
-        columns += 1
-      end
+      each_cell(bytes, line) { columns += 1 }
       each_cell(bytes, header) { columns -= 1 }
       columns == 0
+    end
+
+    # Whether every cell of *line* is one of a delimiter row, whatever is above it.
+    def self.delimiters?(bytes : Bytes, line : Span) : Bool
+      each_cell(bytes, line) { |cell| return false unless Alignment.at?(bytes, cell) }
+      true
     end
 
     private def self.each_pipe(bytes : Bytes, line : Span, & : Int32 ->) : Nil

@@ -1,14 +1,19 @@
 # src/fmt/markdown.cr
 
+require "./markdown/blank_lines"
+require "./markdown/lists"
 require "./markdown/tables"
+require "./markdown/whitespace"
 
 module Fmt
   # Formatting of GitHub Flavored Markdown.
   module Markdown
     # Applied in order. Each has `.format(source : String) : String`; a new formatter is only added here.
-    private FORMATTERS = {Tables}
+    private FORMATTERS = {Whitespace, BlankLines, Lists, Tables}
 
-    # Returns *source* with its tables aligned and everything else unchanged.
+    # Returns *source* in a uniform layout that renders the same: aligned tables, `-` for bullets, numbered items
+    # counted up, one blank line between blocks, no trailing whitespace and one newline at the end. Code, HTML and front
+    # matter stay as they are.
     #
     # Raises `ArgumentError` if *source* is not valid UTF-8.
     #
