@@ -23,8 +23,7 @@ struct Fmt::Tool
 
     # Returns the edition of the package that the file at the absolute *path* is in, or `nil` outside of a package.
     def self.edition(path : String) : String?
-      manifest = Path[path].parents.reverse_each.map { |folder| (folder / MANIFEST).to_s }.find { |file| File.file?(file) }
-      return unless manifest
+      manifest = Tool.above(path, MANIFEST) || return
       @@editions.fetch(manifest) { @@editions[manifest] = read(manifest) }
     end
 
