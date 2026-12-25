@@ -2,7 +2,8 @@
 
 Formats Markdown, reStructuredText, AsciiDoc and man page files in place: tables, headings, lists, blank lines and
 whitespace. The files render the same as before. Crystal files are formatted as `crystal tool format` does, and JSON files
-get uniform whitespace. Rust, C, C++, fish, Python and Zig files are passed to the formatter of their language, if it is installed.
+get uniform whitespace. Rust, C, C++, fish, Python, Zig, Go, shell, JavaScript and TypeScript files are passed to the
+formatter of their language, if it is installed.
 
 ## Install
 
@@ -152,21 +153,28 @@ becomes
 
 ## Other languages
 
-These need a program that `fmt` finds in `PATH`. Without it, the file is reported and left as it is.
+These need the program of the language to be installed. Without it, the file is reported and left as it is.
 
-| Language | Extensions                          | Program        |
-|----------|-------------------------------------|----------------|
-| Rust     | `.rs`                               | `rustfmt`      |
-| C, C++   | `.c .h .cc .cpp .cxx .hh .hpp .hxx` | `clang-format` |
-| fish     | `.fish`                             | `fish_indent`  |
-| Python   | `.py .pyi`                          | `ruff`         |
-| Zig      | `.zig .zon`                         | `zig`          |
+| Language               | Extensions                              | Program        |
+|------------------------|-----------------------------------------|----------------|
+| Rust                   | `.rs`                                   | `rustfmt`      |
+| C, C++                 | `.c .h .cc .cpp .cxx .hh .hpp .hxx`     | `clang-format` |
+| fish                   | `.fish`                                 | `fish_indent`  |
+| Python                 | `.py .pyi`                              | `ruff`         |
+| Zig                    | `.zig .zon`                             | `zig`          |
+| Go                     | `.go`                                   | `gofmt`        |
+| Shell                  | `.sh .bash .zsh .ksh .bats`             | `shfmt`        |
+| JavaScript, TypeScript | `.js .jsx .mjs .cjs .ts .tsx .mts .cts` | `prettier`     |
 
 - The settings of the program apply, such as a `.clang-format` or `rustfmt.toml` in a folder above the file. For standard
   input, those of the current folder apply.
 - Rust files are formatted in the edition of their package, which `cargo` reads from `Cargo.toml`.
 - A toolchain that a `rust-toolchain.toml` asks for must be installed. `fmt` never makes `rustup` install or update one.
 - Without a `.clang-format`, `clang-format` uses the LLVM style.
+- Shell scripts are indented with tabs unless an `.editorconfig` says otherwise. A script without an extension needs
+  `--type sh`.
+- A `prettier` in the `node_modules` of the project is preferred to the one in `PATH`. It runs in the nearest folder above
+  the file with a `.prettierignore`, or else a `package.json`, so files that the project ignores are left as they are.
 
 ## Library
 

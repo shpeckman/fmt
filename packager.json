@@ -1,6 +1,6 @@
 {
   "name": "fmt",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files, and runs the official formatters of other languages.",
   "license": "MIT",
   "repository": "shpeckman/fmt",

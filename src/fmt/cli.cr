@@ -10,8 +10,8 @@ module Fmt
       Usage: fmt [options] [file ...]
 
       Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files in place, and Rust, C, C++,
-      fish, Python and Zig files with the formatter of the language, if it is installed. Without a file, or for `-`,
-      formats standard input to standard output.
+      fish, Python, Zig, Go, shell, JavaScript and TypeScript files with the formatter of the language, if it is
+      installed. Without a file, or for `-`, formats standard input to standard output.
 
       TEXT
 

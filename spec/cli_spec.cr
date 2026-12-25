@@ -61,7 +61,7 @@ describe Fmt::CLI do
   it "refuses other files and goes on with the next" do
     with_file("a.txt", TABLE) do |other|
       with_file("a.md", TABLE) do |path|
-        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc, .man, .mdoc, .cr, .json, .rs, .c, .h, .cc, .cpp, .cxx, .hh, .hpp, .hxx, .fish, .py, .pyi, .zig, .zon, .1 to .9\n"})
+        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc, .man, .mdoc, .cr, .json, .rs, .c, .h, .cc, .cpp, .cxx, .hh, .hpp, .hxx, .fish, .py, .pyi, .zig, .zon, .go, .sh, .bash, .zsh, .ksh, .bats, .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts, .cts, .1 to .9\n"})
         File.read(other).should eq TABLE
         File.read(path).should eq ALIGNED
       end

@@ -136,4 +136,44 @@ describe Fmt::Tool do
     format("a.zon", ".{ .a=1 }").should eq ".{ .a = 1 }\n"
     expect_raises(ArgumentError, "zig failed: ") { format("a.zig", "const a=;") }
   end
+
+  it_with({"gofmt"}, "formats Go") do
+    format("a.go", "package a\nfunc  f(){\nx:=1\n}").should eq "package a\n\nfunc f() {\n\tx := 1\n}\n"
+    expect_raises(ArgumentError, "gofmt failed: ") { format("a.go", "package a\nfunc {\n") }
+  end
+
+  it_with({"shfmt"}, "formats shell scripts") do
+    source = "if true;then\necho  a\nfi"
+    format("a.sh", source).should eq "if true; then\n\techo a\nfi\n"
+    format("b/a.sh", source, {".editorconfig" => "root = true\n[*.sh]\nindent_style = space\nindent_size = 3\n"})
+      .should eq "if true; then\n   echo a\nfi\n"
+    format("a.bash", "a=( 1  2 )\n").should eq "a=(1 2)\n"
+    format("a.zsh", "echo  ${(f)a}\n").should eq "echo ${(f)a}\n"
+    expect_raises(ArgumentError, "shfmt failed: ") { format("a.sh", "if true\n") }
+  end
+
+  it_with({"prettier"}, "formats JavaScript and TypeScript") do
+    format("a.js", "const a  = 'b'").should eq "const a = \"b\";\n"
+    format("a.jsx", "const a=<b   c='d'/>").should eq "const a = <b c=\"d\" />;\n"
+    format("a.ts", "let a:number=1").should eq "let a: number = 1;\n"
+    format("a.tsx", "let a:B=<b/>").should eq "let a: B = <b />;\n"
+    format("b/a.js", "a('b')", {".prettierrc" => %({"singleQuote":true,"semi":false})}).should eq "a('b')\n"
+    expect_raises(ArgumentError, "prettier failed: ") { format("a.ts", "let = = 1") }
+  end
+
+  it_with({"prettier"}, "applies a .prettierignore in a folder above the file") do
+    format("b/c/a.js", "a  ( )", {".prettierignore" => "b/c\n", "b/package.json" => "{}"}).should eq "a  ( )"
+  end
+
+  it "prefers the prettier of the project" do
+    with_folder({"a/node_modules/.bin/prettier" => "#!/bin/sh\ncat\npwd\n", "a/package.json" => "{}", "a/b/a.ts" => ""}) do |root|
+      File.chmod(File.join(root, "a/node_modules/.bin/prettier"), 0o755)
+      tool = Fmt::Tool.for(".ts") || fail "no tool"
+      tool.format("a\n", File.join(root, "a/b/a.ts")).should eq "a\n#{File.realpath(File.join(root, "a"))}\n"
+    end
+  end
+
+  it "refuses JavaScript that is not valid UTF-8" do
+    expect_raises(ArgumentError, "not valid UTF-8") { format("a.js", "a('\xE9')\n") }
+  end
 end
