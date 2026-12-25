@@ -1,7 +1,7 @@
 # fmt
 
-Formats Markdown and reStructuredText files in place: tables, headings, lists, blank lines and whitespace. The files
-render the same as before.
+Formats Markdown, reStructuredText and AsciiDoc files in place: tables, headings, lists, blank lines and whitespace. The
+files render the same as before.
 
 ## Install
 
@@ -50,7 +50,8 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
-Files must end in `.md`, `.markdown`, `.rst` or `.rest`, unless `--type` is given. Standard input is Markdown by default.
+Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc` or `.asciidoc`, unless `--type` is given. Standard input is
+Markdown by default.
 
 ## Markdown
 
@@ -103,6 +104,14 @@ becomes
 - The inside of lists, quotes and directives keeps its layout, as do tables and bullets.
 - A heading right below a block that may continue into it is kept as it is.
 
+## AsciiDoc
+
+- Section titles get a blank line before and after them. Between other blocks, several blank lines become one.
+- Spaces and tabs at line ends are removed. A file ends with one newline.
+- The document header, underlined titles, tables and the inside of lists and delimited blocks keep their layout.
+- Where AsciiDoc readers may disagree on where a block ends, such as after a term without a definition, the rest of the
+  file keeps its blank lines and titles as they are.
+
 ## Library
 
 ```crystal
@@ -110,6 +119,7 @@ require "fmt"
 
 Fmt::Markdown.format("| a | b |\n|-|-|\n| long | c |\n")
 Fmt::RestructuredText.format("Title\n========\nText\n")
+Fmt::AsciiDoc.format("== Title\nText\n")
 ```
 
 ## License

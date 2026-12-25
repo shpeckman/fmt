@@ -1,6 +1,7 @@
 # src/fmt/restructured_text.cr
 
-require "./restructured_text/layout"
+require "./layout"
+require "./restructured_text/rules"
 
 module Fmt
   # Formatting of reStructuredText.
@@ -17,7 +18,7 @@ module Fmt
     # ```
     def self.format(source : String) : String
       raise ArgumentError.new("not valid UTF-8") unless source.valid_encoding?
-      Layout.format(source)
+      Layout.format(source, Rules)
     end
   end
 end

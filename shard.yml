@@ -5,7 +5,7 @@ authors:
   - shpeckman
 
 description: |
-  Formats Markdown and reStructuredText files: tables, headings, lists, blank lines and whitespace.
+  Formats Markdown, reStructuredText and AsciiDoc files: tables, headings, lists, blank lines and whitespace.
 
 targets:
   fmt:

@@ -1,8 +1,8 @@
 # src/fmt/restructured_text/heading.cr
 
 require "docutil"
+require "../line"
 require "../width"
-require "./line"
 
 module Fmt::RestructuredText
   # :nodoc:
