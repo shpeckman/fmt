@@ -9,12 +9,13 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown, reStructuredText, AsciiDoc and man page files in place. Without a file, or for `-`, formats
-      standard input to standard output.
+      Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files in place, and Rust, C, C++,
+      fish, Python and Zig files with the formatter of the language, if it is installed. Without a file, or for `-`,
+      formats standard input to standard output.
 
       TEXT
 
-    # Formatters by file extension. A new file type is only added here.
+    # Built-in formatters by file extension. Other languages are in `Tool::ALL`.
     private FORMATTERS = {
       ".md"       => ->Markdown.format(String),
       ".markdown" => ->Markdown.format(String),
@@ -24,6 +25,8 @@ module Fmt
       ".asciidoc" => ->AsciiDoc.format(String),
       ".man"      => ->Man.format(String),
       ".mdoc"     => ->Man.format(String),
+      ".cr"       => ->Crystal.format(String),
+      ".json"     => ->JSON.format(String),
     }
 
     # The extension of an installed man page is its section, such as `.1` or `.3p`.
@@ -86,7 +89,7 @@ module Fmt
 
     # Returns whether formatting changes the text of *input*.
     private def self.format_input(input : IO, output : IO, check : Bool, type : String?) : Bool
-      formatter = formatter(type || STANDARD_INPUT_TYPE)
+      formatter = formatter(type || STANDARD_INPUT_TYPE, STANDARD_INPUT)
       source = input.gets_to_end
       formatted = formatter.call(source)
       changed = formatted != source
@@ -100,7 +103,7 @@ module Fmt
 
     # Formats the file at *path*, prints the path if that changes the file, and returns whether it does.
     private def self.format_file(path : String, output : IO, check : Bool, type : String?) : Bool
-      formatter = formatter(type || File.extname(path).downcase)
+      formatter = formatter(type || File.extname(path).downcase, path)
       source = File.read(path)
       formatted = formatter.call(source)
       return false if formatted == source
@@ -109,9 +112,20 @@ module Fmt
       true
     end
 
-    private def self.formatter(type : String) : String -> String
+    # Returns the formatter for files of *type*, with the settings that apply to a file at *path*.
+    private def self.formatter(type : String, path : String) : String -> String
       type = ".man" if SECTION.matches?(type)
-      FORMATTERS[type]? || raise ArgumentError.new("not a file type fmt knows: #{FORMATTERS.keys.join(", ")}, .1 to .9")
+      if formatter = FORMATTERS[type]?
+        return formatter
+      end
+      tool = Tool.for(type) || raise ArgumentError.new("not a file type fmt knows: #{types.join(", ")}, .1 to .9")
+      # Tools tell languages apart by the extension, which `--type` replaces.
+      path += type unless File.extname(path).downcase == type
+      ->(source : String) { tool.format(source, path) }
+    end
+
+    private def self.types : Array(String)
+      FORMATTERS.keys + Tool::ALL.flat_map(&.extensions)
     end
   end
 end

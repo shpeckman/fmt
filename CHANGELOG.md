@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.5.0] - 2026-12-25
+
+### Added
+
+- format Crystal, JSON and other languages
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
