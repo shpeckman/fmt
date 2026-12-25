@@ -1,11 +1,11 @@
 name: fmt
-version: 0.1.0
+version: 0.1.1
 
 authors:
   - shpeckman
 
 description: |
-  Formatters for documents: aligns the tables of Markdown files.
+  Formats Markdown files: tables, whitespace, blank lines and lists.
 
 targets:
   fmt:
