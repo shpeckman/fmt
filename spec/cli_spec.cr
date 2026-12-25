@@ -1,0 +1,91 @@
+# spec/cli_spec.cr
+
+require "file_utils"
+require "./spec_helper"
+require "../src/fmt/cli"
+
+private TABLE   = "| a | b |\n|-|-|\n| long | c |\n"
+private ALIGNED = "| a    | b |\n|------|---|\n| long | c |\n"
+
+private def cli(args : Array(String), input : String = "") : {Int32, String, String}
+  output = IO::Memory.new
+  error = IO::Memory.new
+  status = Fmt::CLI.run(args, IO::Memory.new(input), output, error)
+  {status, output.to_s, error.to_s}
+end
+
+# Writes *text* to a temporary file called *name* and yields its path.
+private def with_file(name : String, text : String, & : String ->) : Nil
+  root = File.join(Dir.tempdir, "fmt-spec-#{Random.new.hex(6)}")
+  Dir.mkdir_p(root)
+  path = File.join(root, name)
+  File.write(path, text)
+  begin
+    yield path
+  ensure
+    FileUtils.rm_rf(root)
+  end
+end
+
+describe Fmt::CLI do
+  it "formats files in place and lists them" do
+    with_file("a.md", TABLE) do |path|
+      cli([path]).should eq({0, "#{path}\n", ""})
+      File.read(path).should eq ALIGNED
+    end
+  end
+
+  it "does not write files that are formatted" do
+    with_file("a.md", ALIGNED) do |path|
+      time = Time.utc(2020, 1, 1)
+      File.utime(time, time, path)
+      cli([path]).should eq({0, "", ""})
+      File.info(path).modification_time.should eq time
+    end
+  end
+
+  it "formats standard input to standard output" do
+    cli(Array(String).new, TABLE).should eq({0, ALIGNED, ""})
+    cli(["-"], ALIGNED).should eq({0, ALIGNED, ""})
+  end
+
+  it "only lists files with --check" do
+    with_file("a.MD", TABLE) do |path|
+      cli(["--check", path]).should eq({1, "#{path}\n", ""})
+      File.read(path).should eq TABLE
+    end
+    cli(["--check"], TABLE).should eq({1, "-\n", ""})
+    cli(["--check"], ALIGNED).should eq({0, "", ""})
+  end
+
+  it "refuses other files and goes on with the next" do
+    with_file("a.cr", TABLE) do |other|
+      with_file("a.md", TABLE) do |path|
+        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a Markdown file\n"})
+        File.read(other).should eq TABLE
+        File.read(path).should eq ALIGNED
+      end
+    end
+  end
+
+  it "reports files it cannot read" do
+    status, output, error = cli(["--check", "/nonexistent/a.md"])
+    status.should eq 2
+    output.should be_empty
+    error.should start_with "fmt: /nonexistent/a.md: "
+  end
+
+  it "reports wrong flags" do
+    status, output, error = cli(["--wrong"])
+    status.should eq 2
+    output.should be_empty
+    error.should contain "Usage: fmt"
+  end
+
+  it "shows the version and the help" do
+    cli(["--version"]).should eq({0, "fmt #{Fmt::VERSION}\n", ""})
+    status, output, _ = cli(["--help"])
+    status.should eq 0
+    output.should contain "--check"
+  end
+end

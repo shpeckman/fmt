@@ -1,0 +1,16 @@
+name: fmt
+version: 0.1.0
+
+authors:
+  - shpeckman
+
+description: |
+  Formatters for documents: aligns the tables of Markdown files.
+
+targets:
+  fmt:
+    main: src/cli.cr
+
+crystal: ">= 1.23.0-dev"
+
+license: MIT
