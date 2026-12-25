@@ -8,6 +8,16 @@ require "./tool/cargo"
 # Fmt::Tool.for(".rs").try &.format("fn  main(){}", "src/main.rs") # => "fn main() {}\n"
 # ```
 struct Fmt::Tool
+  # Raised if the program of a tool is not installed.
+  class Missing < ArgumentError
+    # Returns the name of the program.
+    getter command : String
+
+    def initialize(@command : String)
+      super("#{@command} is not installed")
+    end
+  end
+
   # The supported programs. A new language is only added here.
   ALL = [
     new("rustfmt", {".rs"}) { |path| Cargo.edition(path).try { |edition| ["--edition", edition] } || Array(String).new },
@@ -60,7 +70,8 @@ struct Fmt::Tool
   # The program uses the settings that apply to a file at *path*, such as a `rustfmt.toml` in a folder above it. The
   # folder of *path* must exist, but the file is neither read nor written.
   #
-  # Raises `ArgumentError` if the program is not installed, refuses the encoding or fails, such as on a syntax error.
+  # Raises `Missing` if the program is not installed, and `ArgumentError` if it refuses the encoding or fails, such as on
+  # a syntax error.
   def format(source : String, path : String) : String
     return source if source.empty?
     raise ArgumentError.new("not valid UTF-8") if @utf8 && !source.valid_encoding?
@@ -95,7 +106,7 @@ struct Fmt::Tool
   # Runs *program*, known to the user as *command*, in *folder*, and returns its standard output.
   def self.run(command : String, arguments : Array(String), folder : String, input : String = "",
                program : String? = Process.find_executable(command)) : String
-    raise ArgumentError.new("#{command} is not installed") unless program
+    raise Missing.new(command) unless program
     output = IO::Memory.new
     error = IO::Memory.new
     process = Process.new(program, arguments, env: ENVIRONMENT, chdir: folder, input: Process::Redirect::Pipe, output: output, error: error)

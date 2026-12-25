@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.7.0] - 2026-12-25
+
+### Added
+
+- format folders and show progress
+
 ## [0.6.0] - 2026-12-25
 
 ### Added
