@@ -9,8 +9,8 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown and reStructuredText files in place. Without a file, or for `-`, formats standard input to
-      standard output.
+      Formats Markdown, reStructuredText and AsciiDoc files in place. Without a file, or for `-`, formats standard
+      input to standard output.
 
       TEXT
 
@@ -20,6 +20,8 @@ module Fmt
       ".markdown" => ->Markdown.format(String),
       ".rst"      => ->RestructuredText.format(String),
       ".rest"     => ->RestructuredText.format(String),
+      ".adoc"     => ->AsciiDoc.format(String),
+      ".asciidoc" => ->AsciiDoc.format(String),
     }
 
     # The path that stands for standard input, and the file type it is taken for without `--type`.

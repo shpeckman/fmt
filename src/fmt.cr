@@ -1,5 +1,6 @@
 # src/fmt.cr
 
+require "./fmt/asciidoc"
 require "./fmt/markdown"
 require "./fmt/restructured_text"
 
