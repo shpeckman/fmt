@@ -97,3 +97,7 @@ require "fmt"
 
 Fmt::Markdown.format("| a | b |\n|-|-|\n| long | c |\n")
 ```
+
+## License
+
+[MIT](LICENSE)

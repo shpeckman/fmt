@@ -1,6 +1,6 @@
 {
   "name": "fmt",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Formats Markdown files: tables, whitespace, blank lines and lists.",
   "license": "MIT",
   "repository": "shpeckman/fmt",
@@ -12,7 +12,8 @@
     "bundle": true,
     "files": [
       { "source": "README.md", "destination": "share/doc/fmt/README.md" },
-      { "source": "CHANGELOG.md", "destination": "share/doc/fmt/CHANGELOG.md" }
+      { "source": "CHANGELOG.md", "destination": "share/doc/fmt/CHANGELOG.md" },
+      { "source": "LICENSE", "destination": "share/doc/fmt/LICENSE" }
     ]
   },
   "installer": { "prefix": "/usr/local" },
