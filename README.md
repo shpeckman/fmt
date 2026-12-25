@@ -52,6 +52,9 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
+In a terminal, a run that takes longer than half a second shows the current file on standard error, such as `[12/340] src/app.ts`. The
+line disappears at the end. Rex, Ghostty, WezTerm, iTerm2, Windows Terminal and ConEmu also show the progress in their own progress bar.
+
 Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc`, `.cr`, `.json`, a manual section such as
 `.1` or `.3p`, or an extension listed under [Other languages](#other-languages), unless `--type` is given. Standard input is Markdown by default.
 

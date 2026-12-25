@@ -2,6 +2,7 @@
 
 require "option_parser"
 require "../fmt"
+require "./progress"
 
 module Fmt
   # :nodoc:
@@ -77,12 +78,22 @@ module Fmt
 
       paths << STANDARD_INPUT if paths.empty?
       status = SUCCESS
-      paths.each do |path|
-        changed = path == STANDARD_INPUT ? format_input(input, output, check, type) : format_file(path, output, check, type)
-        status = Math.max(status, UNFORMATTED) if check && changed
-      rescue problem : IO::Error | ArgumentError
-        error.puts "fmt: #{path}: #{problem.message}"
-        status = FAILURE
+      # Text typed as standard input would mix with the progress line.
+      visible = Progress.supported?(error) && !paths.includes?(STANDARD_INPUT)
+      Progress.show(error, paths.size, visible: visible) do |progress|
+        paths.each do |path|
+          progress.start(path)
+          if path == STANDARD_INPUT
+            changed = format_input(input, output, check, type)
+          else
+            changed = format_file(path, check, type)
+            progress.aside { output.puts path } if changed
+          end
+          status = Math.max(status, UNFORMATTED) if check && changed
+        rescue problem : IO::Error | ArgumentError
+          progress.aside { error.puts "fmt: #{path}: #{problem.message}" }
+          status = FAILURE
+        end
       end
       status
     end
@@ -101,14 +112,13 @@ module Fmt
       changed
     end
 
-    # Formats the file at *path*, prints the path if that changes the file, and returns whether it does.
-    private def self.format_file(path : String, output : IO, check : Bool, type : String?) : Bool
+    # Formats the file at *path*, without writing it if *check*, and returns whether formatting changes it.
+    private def self.format_file(path : String, check : Bool, type : String?) : Bool
       formatter = formatter(type || File.extname(path).downcase, path)
       source = File.read(path)
       formatted = formatter.call(source)
       return false if formatted == source
       File.write(path, formatted) unless check
-      output.puts path
       true
     end
 
