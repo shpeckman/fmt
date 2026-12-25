@@ -1,7 +1,7 @@
 # fmt
 
-Formats Markdown, reStructuredText and AsciiDoc files in place: tables, headings, lists, blank lines and whitespace. The
-files render the same as before.
+Formats Markdown, reStructuredText, AsciiDoc and man page files in place: tables, headings, lists, blank lines and
+whitespace. The files render the same as before.
 
 ## Install
 
@@ -50,8 +50,8 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
-Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc` or `.asciidoc`, unless `--type` is given. Standard input is
-Markdown by default.
+Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc` or a manual section such as
+`.1` or `.3p`, unless `--type` is given. Standard input is Markdown by default.
 
 ## Markdown
 
@@ -112,6 +112,15 @@ becomes
 - Where AsciiDoc readers may disagree on where a block ends, such as after a term without a definition, the rest of the
   file keeps its blank lines and titles as they are.
 
+## Man pages
+
+- Pages written with the man(7) or mdoc(7) macros are formatted. Other roff files are kept as they are.
+- Spaces at line ends are removed, except where they are output. A file ends with one newline.
+- Blank lines right below a heading or a paragraph macro are removed. All others are kept, as they show in the page.
+- A paragraph macro without effect, next to a heading or another paragraph macro, is removed.
+- Macro definitions, tables, equations and everything below a request that changes the syntax are kept as they are.
+- Compressed pages, such as `cat.1.gz`, are not read.
+
 ## Library
 
 ```crystal
@@ -120,6 +129,7 @@ require "fmt"
 Fmt::Markdown.format("| a | b |\n|-|-|\n| long | c |\n")
 Fmt::RestructuredText.format("Title\n========\nText\n")
 Fmt::AsciiDoc.format("== Title\nText\n")
+Fmt::Man.format(".TH CAT 1\n.SH NAME\n\ncat\n")
 ```
 
 ## License

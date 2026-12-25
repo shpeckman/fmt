@@ -61,7 +61,7 @@ describe Fmt::CLI do
   it "refuses other files and goes on with the next" do
     with_file("a.cr", TABLE) do |other|
       with_file("a.md", TABLE) do |path|
-        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc\n"})
+        cli([other, path]).should eq({2, "#{path}\n", "fmt: #{other}: not a file type fmt knows: .md, .markdown, .rst, .rest, .adoc, .asciidoc, .man, .mdoc, .1 to .9\n"})
         File.read(other).should eq TABLE
         File.read(path).should eq ALIGNED
       end
@@ -80,6 +80,15 @@ describe Fmt::CLI do
       with_file(name, "== Title\nText\n\n\nMore") do |path|
         cli([path]).should eq({0, "#{path}\n", ""})
         File.read(path).should eq "== Title\n\nText\n\nMore\n"
+      end
+    end
+  end
+
+  it "formats man pages" do
+    {"a.1", "a.3p", "a.man", "a.mdoc"}.each do |name|
+      with_file(name, ".TH A 1\n.SH NAME\n\n.PP\na  ") do |path|
+        cli([path]).should eq({0, "#{path}\n", ""})
+        File.read(path).should eq ".TH A 1\n.SH NAME\na\n"
       end
     end
   end

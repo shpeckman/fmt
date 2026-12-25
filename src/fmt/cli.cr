@@ -9,8 +9,8 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown, reStructuredText and AsciiDoc files in place. Without a file, or for `-`, formats standard
-      input to standard output.
+      Formats Markdown, reStructuredText, AsciiDoc and man page files in place. Without a file, or for `-`, formats
+      standard input to standard output.
 
       TEXT
 
@@ -22,7 +22,12 @@ module Fmt
       ".rest"     => ->RestructuredText.format(String),
       ".adoc"     => ->AsciiDoc.format(String),
       ".asciidoc" => ->AsciiDoc.format(String),
+      ".man"      => ->Man.format(String),
+      ".mdoc"     => ->Man.format(String),
     }
+
+    # The extension of an installed man page is its section, such as `.1` or `.3p`.
+    private SECTION = /\A\.[1-9][a-z0-9_]*\z/
 
     # The path that stands for standard input, and the file type it is taken for without `--type`.
     private STANDARD_INPUT      = "-"
@@ -105,7 +110,8 @@ module Fmt
     end
 
     private def self.formatter(type : String) : String -> String
-      FORMATTERS[type]? || raise ArgumentError.new("not a file type fmt knows: #{FORMATTERS.keys.join(", ")}")
+      type = ".man" if SECTION.matches?(type)
+      FORMATTERS[type]? || raise ArgumentError.new("not a file type fmt knows: #{FORMATTERS.keys.join(", ")}, .1 to .9")
     end
   end
 end
