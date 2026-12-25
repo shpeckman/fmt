@@ -47,8 +47,8 @@ Code, HTML blocks and front matter are kept as they are.
 ## Blank lines
 
 - Several blank lines become one.
-- Headings, lists and code blocks get a blank line before and after them. None is added in list items, where it would add
-  space between the items, next to HTML, or in `$$` formulas.
+- Headings, lists and code blocks get a blank line before and after them. None is added in list items, where it
+  would add space between the items, next to HTML, or in `$$` formulas.
 
 ## Lists
 

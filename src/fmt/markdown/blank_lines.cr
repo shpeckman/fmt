@@ -34,16 +34,16 @@ module Fmt::Markdown
 
     # Whether the blank *line* keeps an item without text open, which the next one then ends. `Whitespace` leaves blanks
     # only in such lines.
-    private def self.holds_item?(bytes : Bytes, line : Scanner::Line) : Bool
+    private def self.holds_item?(bytes : Bytes, line : Line) : Bool
       line.stop > line.start && Span.blank?(bytes[line.stop - 1])
     end
 
-    private def self.spaced?(boundary : Scanner::Boundary) : Bool
+    private def self.spaced?(boundary : Boundary) : Bool
       return false if boundary.in_item || boundary.before.html? || boundary.after.html?
       spaced?(boundary.before) || spaced?(boundary.after)
     end
 
-    private def self.spaced?(block : Scanner::Block) : Bool
+    private def self.spaced?(block : Block) : Bool
       block.heading? || block.list? || block.code?
     end
   end

@@ -26,13 +26,13 @@ module Fmt::Markdown
         end if last
         io.write bytes[copied...stop] if copied < stop
         # A document without lines is front matter, a byte order mark or empty. Only the first takes a newline.
-        ended = last ? false : stop <= Scanner::BYTE_ORDER_MARK.bytesize || bytes[stop - 1] === '\n'
+        ended = last ? false : stop <= Body::BYTE_ORDER_MARK.bytesize || bytes[stop - 1] === '\n'
         io << newline(bytes) unless ended
       end
     end
 
     # Returns where the line at *index* ends without its blanks, and whether a hard break follows.
-    private def self.line_end(bytes : Bytes, lines : Array(Scanner::Line), index : Int32) : {Int32, Bool}
+    private def self.line_end(bytes : Bytes, lines : Array(Line), index : Int32) : {Int32, Bool}
       line = lines[index]
       kept = {line.stop, false}
       return kept if line.kind.verbatim?
@@ -48,7 +48,7 @@ module Fmt::Markdown
     end
 
     # Whether the paragraph of the line at *index* has another line.
-    private def self.goes_on?(lines : Array(Scanner::Line), index : Int32) : Bool
+    private def self.goes_on?(lines : Array(Line), index : Int32) : Bool
       return false unless lines[index].kind.paragraph? || lines[index].kind.lazy?
       return false unless following = lines[index + 1]?
       following.kind.lazy? || (following.kind.paragraph? && !following.opens?)

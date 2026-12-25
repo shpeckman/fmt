@@ -36,12 +36,12 @@ module Fmt::Markdown
       end
     end
 
-    private def self.replace_bullets(bytes : Bytes, lists : Array(Scanner::List), edits : Hash(Int32, Edit)) : Nil
+    private def self.replace_bullets(bytes : Bytes, lists : Array(List), edits : Hash(Int32, Edit)) : Nil
       # Lists side by side depend on each other's bullets, so either all change or none.
       return if lists.any? do |list|
                   list.bullet? && list.items.any? { |item| item.math? || only_bullets?(bytes, item.marker.start) }
                 end
-      bullets = {} of Scanner::List => Char
+      bullets = {} of List => Char
       lists.each do |list|
         next unless list.bullet?
         # With the same bullet, lists side by side would become one.
@@ -66,7 +66,7 @@ module Fmt::Markdown
       count >= 3
     end
 
-    private def self.renumber(list : Scanner::List, edits : Hash(Int32, Edit)) : Nil
+    private def self.renumber(list : List, edits : Hash(Int32, Edit)) : Nil
       first = list.items.first.number
       return if first > MAX_NUMBER - list.items.size
       return unless list.items.each_with_index.all? { |item, index| movable?(item, first + index) }
@@ -91,7 +91,7 @@ module Fmt::Markdown
     end
 
     # Whether *item* can get *number* with the same lines in it as before.
-    private def self.movable?(item : Scanner::Item, number : Int32) : Bool
+    private def self.movable?(item : Item, number : Int32) : Bool
       return true if item.number == number
       spaces = number.to_s.size + 1 - item.marker.size
       spaces == 0 || (!item.tabs? && item.outside < item.columns + spaces)

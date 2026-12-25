@@ -13,7 +13,7 @@ module Fmt::Markdown
     private record Column, alignment : Alignment, width : Int32
 
     # A line to write, with the bytes to put before its first pipe.
-    private record Entry, line : Scanner::Line, prefix : Span, cells : Array(Cell)
+    private record Entry, line : Line, prefix : Span, cells : Array(Cell)
 
     def self.format(source : String) : String
       lines = Scanner.new(source).lines
@@ -31,7 +31,7 @@ module Fmt::Markdown
     end
 
     # Writes the table whose header is at *index* and returns the offset it ends at.
-    private def self.write_table(io : IO, bytes : Bytes, lines : Array(Scanner::Line), index : Int32) : Int32
+    private def self.write_table(io : IO, bytes : Bytes, lines : Array(Line), index : Int32) : Int32
       header, delimiter = lines[index], lines[index + 1]
       # All lines are in the same containers, so one prefix fits them all, except a header that opens a container
       # itself, as in `- | a | b |`. A header that begins its paragraph stays where it is, as it could slide into the
@@ -71,7 +71,7 @@ module Fmt::Markdown
     end
 
     # Whether the line at *index*, which opens no container, goes on with a paragraph.
-    private def self.continues?(lines : Array(Scanner::Line), index : Int32) : Bool
+    private def self.continues?(lines : Array(Line), index : Int32) : Bool
       index > 0 && (lines[index - 1].kind.paragraph? || lines[index - 1].kind.lazy?)
     end
 
