@@ -5,6 +5,7 @@ require "./fmt/crystal"
 require "./fmt/man"
 require "./fmt/markdown"
 require "./fmt/restructured_text"
+require "./fmt/tool"
 
 # Formatters for documents and source code.
 module Fmt
