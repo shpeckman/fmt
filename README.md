@@ -4,6 +4,18 @@ Formats Markdown files in place: tables, lists, blank lines and whitespace. The 
 
 ## Install
 
+On x86_64 Linux, this installs the latest release to `~/.local/bin/fmt`:
+
+```sh
+curl -fsSL https://github.com/shpeckman/fmt/releases/latest/download/install.sh | sh
+```
+
+Options go after `sh -s --`: `--prefix /opt/fmt` installs elsewhere, `--force` replaces an installed version. The program needs glibc, PCRE2, the Boehm GC and `libgcc_s`; the script checks for them before it installs anything.
+
+The installed `fmt` hides the `fmt` of GNU coreutils where its directory comes first in `PATH`.
+
+### From source
+
 Needs Crystal and shards.
 
 ```sh
@@ -13,16 +25,7 @@ make install PREFIX=/opt/fmt # installs /opt/fmt/bin/fmt
 make uninstall               # same PREFIX
 ```
 
-### Packages
-
-`packager build` writes a `.tar.gz`, a `.zip` and a `.run` installer for x86_64 Linux to `dist/`, made with [Packager](https://github.com/shpeckman/Packager). The program in them needs glibc, PCRE2, the Boehm GC and `libgcc_s` on the machine.
-
-```sh
-sh fmt-0.1.0-x86_64.run --prefix ~/.local         # installs ~/.local/bin/fmt
-sh fmt-0.1.0-x86_64.run --prefix ~/.local --force # replaces an installed version
-```
-
-The installed `fmt` hides the `fmt` of GNU coreutils where its directory comes first in `PATH`.
+`packager build` writes the release archives to `dist/`, made with [Packager](https://github.com/shpeckman/Packager).
 
 ## Usage
 

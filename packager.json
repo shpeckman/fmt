@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Formats Markdown files: tables, whitespace, blank lines and lists.",
   "license": "MIT",
+  "repository": "shpeckman/fmt",
   "formats": ["tar.gz", "zip", "run"],
   "platforms": ["x86_64"],
   "files": ["bin/fmt"],
