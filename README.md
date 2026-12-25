@@ -13,6 +13,15 @@ make install PREFIX=/opt/fmt # installs /opt/fmt/bin/fmt
 make uninstall               # same PREFIX
 ```
 
+### Packages
+
+`packager build` writes a `.tar.gz`, a `.zip` and a `.run` installer for x86_64 Linux to `dist/`, made with [Packager](https://github.com/shpeckman/Packager). The program in them needs glibc, PCRE2, the Boehm GC and `libgcc_s` on the machine.
+
+```sh
+sh fmt-0.1.0-x86_64.run --prefix ~/.local         # installs ~/.local/bin/fmt
+sh fmt-0.1.0-x86_64.run --prefix ~/.local --force # replaces an installed version
+```
+
 The installed `fmt` hides the `fmt` of GNU coreutils where its directory comes first in `PATH`.
 
 ## Usage

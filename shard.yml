@@ -5,7 +5,7 @@ authors:
   - shpeckman
 
 description: |
-  Formatters for documents: aligns the tables of Markdown files.
+  Formats Markdown files: tables, whitespace, blank lines and lists.
 
 targets:
   fmt:

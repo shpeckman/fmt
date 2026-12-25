@@ -1,0 +1,21 @@
+{
+  "name": "fmt",
+  "version": "0.1.0",
+  "description": "Formats Markdown files: tables, whitespace, blank lines and lists.",
+  "license": "MIT",
+  "formats": ["tar.gz", "zip", "run"],
+  "platforms": ["x86_64"],
+  "files": ["bin/fmt"],
+  "entrypoint": "bin/fmt",
+  "dependencies": {
+    "bundle": true,
+    "files": [
+      { "source": "README.md", "destination": "share/doc/fmt/README.md" },
+      { "source": "CHANGELOG.md", "destination": "share/doc/fmt/CHANGELOG.md" }
+    ]
+  },
+  "installer": { "prefix": "/usr/local" },
+  "actions": {
+    "pre-packaging": [["make", "build"]]
+  }
+}
