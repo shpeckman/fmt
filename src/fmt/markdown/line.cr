@@ -21,7 +21,8 @@ module Fmt::Markdown
 
   # :nodoc:
   # A line from *start* to its line ending at *stop*. Its text begins at *text_start*, after containers and
-  # indentation. *opens* tells that the line begins a container, *quotes* how many block quotes it goes on with.
+  # indentation, or at the last blank of the indentation in a lazy line. *opens* tells that the line begins a
+  # container, *quotes* how many block quotes it goes on with.
   record Line, kind : Kind, start : Int32, text_start : Int32, stop : Int32, next_start : Int32, opens : Bool,
     quotes : Int32, boundary : Boundary? do
     enum Kind : UInt8

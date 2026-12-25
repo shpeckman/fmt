@@ -37,6 +37,7 @@ describe Fmt::Markdown do
     end
 
     it "keeps blanks that hold an item without text open" do
+      expect_unchanged "1.\n   \n   \n   a\n"
       expect_unchanged "-\n  \n  text\n"
     end
   end

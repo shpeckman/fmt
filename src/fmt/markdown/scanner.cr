@@ -59,7 +59,10 @@ module Fmt::Markdown
         kind = scan
         mark_tabs(start)
         @math = math_after?(kind)
-        @lines << Line.new(kind, start, @cursor.text_start, stop, next_start, @opens, @quotes, @boundary)
+        text_start = @cursor.text_start
+        # As on GitHub, the indentation of a lazy line is part of its text.
+        text_start -= 1 if kind.lazy? && @cursor.columns > 0
+        @lines << Line.new(kind, start, text_start, stop, next_start, @opens, @quotes, @boundary)
       end
     end
 
@@ -184,7 +187,7 @@ module Fmt::Markdown
       return Line::Kind::Row if inside && (@last.delimiter? || @last.row?)
       return Line::Kind::Paragraph unless in_paragraph && !@tableless && Row.delimiters?(@cursor.bytes, @cursor.text)
       header = @lines.last
-      if header.kind.paragraph? && Row.delimiter?(@cursor.bytes, @cursor.text, header.text)
+      if (header.kind.paragraph? || header.kind.lazy?) && Row.delimiter?(@cursor.bytes, @cursor.text, header.text)
         @lines[-1] = header.copy_with(kind: Line::Kind::Header)
         return Line::Kind::Delimiter
       end

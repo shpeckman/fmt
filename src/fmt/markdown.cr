@@ -9,7 +9,7 @@ module Fmt
   # Formatting of GitHub Flavored Markdown.
   module Markdown
     # Applied in order. Each has `.format(source : String) : String`; a new formatter is only added here.
-    private FORMATTERS = {Whitespace, BlankLines, Lists, Tables}
+    private FORMATTERS = {Whitespace, BlankLines, Tables, Lists}
 
     # Returns *source* in a uniform layout that renders the same: aligned tables, `-` for bullets, numbered items
     # counted up, one blank line between blocks, no trailing whitespace and one newline at the end. Code, HTML and front

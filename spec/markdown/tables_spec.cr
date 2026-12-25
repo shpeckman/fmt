@@ -133,8 +133,18 @@ describe Fmt::Markdown do
     formatted.should_not start_with "    "
   end
 
+  it "aligns a table whose header is outside the container of its paragraph" do
+    expect_format "> text\na | b\n> -|-\n> long | c\n", "> text\n> | a    | b |\n> |------|---|\n> | long | c |\n"
+    expect_format "> text\n | a | b\n> -|-|-\n", "> text\n> |   | a | b |\n> |---|---|---|\n"
+    expect_unchanged "> text\n | a | b |\n> |-|-|\n"
+  end
+
   it "never moves a table into the list item before it" do
     expect_format "1. ~~~\n| a | b |\n   |-|-|\n", "1. ~~~\n| a | b |\n|---|---|\n"
+  end
+
+  it "counts up a list in the same pass that takes the tabs out of its table" do
+    expect_format "9. a\n9. b\n\ta | b\n    |-|-|\n", "9. a\n10. b\n     | a | b |\n     |---|---|\n"
   end
 
   it "refuses text that is not UTF-8" do

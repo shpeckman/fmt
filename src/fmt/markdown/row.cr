@@ -60,9 +60,10 @@ module Fmt::Markdown
   # :nodoc:
   # Splits lines of a table into cells. As on GitHub every pipe without a backslash separates cells, also in code.
   module Row
-    # Yields the trimmed span of each cell in *line*.
+    # Yields the trimmed span of each cell in *line*. Only a pipe at its very start is an outer one, so blanks before it
+    # make an empty cell.
     def self.each_cell(bytes : Bytes, line : Span, & : Span ->) : Nil
-      line = line.trim(bytes)
+      line = line.trim_end(bytes)
       first = line.start
       first += 1 if line.size > 0 && bytes[first] === '|'
       each_pipe(bytes, Span.new(first, line.stop)) do |pipe|

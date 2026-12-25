@@ -16,8 +16,12 @@ module Fmt::Markdown
 
       String.build(source.bytesize + 2) do |io|
         copied = 0
+        # Whether an item without text can still be open, which blanks in blank lines decide.
+        empty_item = false
         (0..last).each do |index|
           line = lines[index]
+          empty_item = line.kind.marker? || (empty_item && line.kind.blank?)
+          next if empty_item && line.kind.blank?
           text_stop, hard_break = line_end(bytes, lines, index)
           next if text_stop == line.stop
           io.write bytes[copied...text_stop]
@@ -36,8 +40,6 @@ module Fmt::Markdown
       line = lines[index]
       kept = {line.stop, false}
       return kept if line.kind.verbatim?
-      # Blanks can keep an item open that has no text yet.
-      return kept if line.kind.blank? && index > 0 && lines[index - 1].kind.marker?
 
       stop = Span.new(line.start, line.stop).trim_end(bytes).stop
       return kept if stop == line.stop
