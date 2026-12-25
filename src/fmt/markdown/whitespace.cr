@@ -1,5 +1,6 @@
 # src/fmt/markdown/whitespace.cr
 
+require "../text"
 require "./row"
 require "./scanner"
 
@@ -30,8 +31,8 @@ module Fmt::Markdown
         end if last
         io.write bytes[copied...stop] if copied < stop
         # A document without lines is front matter, a byte order mark or empty. Only the first takes a newline.
-        ended = last ? false : stop <= Body::BYTE_ORDER_MARK.bytesize || bytes[stop - 1] === '\n'
-        io << newline(bytes) unless ended
+        ended = last ? false : stop <= Text::BYTE_ORDER_MARK.bytesize || bytes[stop - 1] === '\n'
+        io << Text.newline(bytes) unless ended
       end
     end
 
@@ -54,12 +55,6 @@ module Fmt::Markdown
       return false unless lines[index].kind.paragraph? || lines[index].kind.lazy?
       return false unless following = lines[index + 1]?
       following.kind.lazy? || (following.kind.paragraph? && !following.opens?)
-    end
-
-    # Returns the line ending of the document, by its first line.
-    private def self.newline(bytes : Bytes) : String
-      index = bytes.index('\n'.ord.to_u8)
-      index && index > 0 && bytes[index - 1] === '\r' ? "\r\n" : "\n"
     end
   end
 end
