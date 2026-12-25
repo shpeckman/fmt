@@ -1,8 +1,8 @@
 # fmt
 
 Formats Markdown, reStructuredText, AsciiDoc and man page files in place: tables, headings, lists, blank lines and
-whitespace. The files render the same as before. Crystal files are formatted as `crystal tool format` does. Rust, C, C++,
-fish, Python and Zig files are passed to the formatter of their language, if it is installed.
+whitespace. The files render the same as before. Crystal files are formatted as `crystal tool format` does, and JSON files
+get uniform whitespace. Rust, C, C++, fish, Python and Zig files are passed to the formatter of their language, if it is installed.
 
 ## Install
 
@@ -51,7 +51,7 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
 
-Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc`, `.cr`, a manual section such as
+Files must end in `.md`, `.markdown`, `.rst`, `.rest`, `.adoc`, `.asciidoc`, `.man`, `.mdoc`, `.cr`, `.json`, a manual section such as
 `.1` or `.3p`, or an extension listed under [Other languages](#other-languages), unless `--type` is given. Standard input is Markdown by default.
 
 ## Markdown
@@ -128,6 +128,28 @@ becomes
 - It knows the syntax of the Crystal version that built `fmt`.
 - A file with a syntax error is reported and left as it is.
 
+## JSON
+
+```json
+{"name":"fmt",
+"size":[1,2],"empty":{ }}
+```
+
+becomes
+
+```json
+{
+  "name": "fmt",
+  "size": [1, 2],
+  "empty": {}
+}
+```
+
+- Only whitespace changes. Numbers, escapes, the order of keys and duplicate keys are kept as they are.
+- An object or array written on one line stays on one line if it fits in 120 columns. All others get a line for each member.
+- One blank line between members is kept, several become one.
+- Comments and trailing commas are syntax errors. A file with a syntax error is reported and left as it is.
+
 ## Other languages
 
 These need a program that `fmt` finds in `PATH`. Without it, the file is reported and left as it is.
@@ -156,6 +178,7 @@ Fmt::RestructuredText.format("Title\n========\nText\n")
 Fmt::AsciiDoc.format("== Title\nText\n")
 Fmt::Man.format(".TH CAT 1\n.SH NAME\n\ncat\n")
 Fmt::Crystal.format("a  =  1\n")
+Fmt::JSON.format(%({"a":1}))
 Fmt::Tool.for(".rs").try &.format("fn  main(){}\n", "src/main.rs")
 ```
 

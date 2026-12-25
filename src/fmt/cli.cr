@@ -9,9 +9,9 @@ module Fmt
     private BANNER = <<-TEXT
       Usage: fmt [options] [file ...]
 
-      Formats Markdown, reStructuredText, AsciiDoc, man page and Crystal files in place, and Rust, C, C++, fish,
-      Python and Zig files with the formatter of the language, if it is installed. Without a file, or for `-`, formats
-      standard input to standard output.
+      Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files in place, and Rust, C, C++,
+      fish, Python and Zig files with the formatter of the language, if it is installed. Without a file, or for `-`,
+      formats standard input to standard output.
 
       TEXT
 
@@ -26,6 +26,7 @@ module Fmt
       ".man"      => ->Man.format(String),
       ".mdoc"     => ->Man.format(String),
       ".cr"       => ->Crystal.format(String),
+      ".json"     => ->JSON.format(String),
     }
 
     # The extension of an installed man page is its section, such as `.1` or `.3p`.

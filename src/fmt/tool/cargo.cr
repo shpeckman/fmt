@@ -11,11 +11,11 @@ struct Fmt::Tool
 
     # The part of the output of `cargo metadata` that is needed.
     private record Metadata, packages : Array(Package) do
-      include JSON::Serializable
+      include ::JSON::Serializable
     end
 
     private record Package, manifest_path : String, edition : String do
-      include JSON::Serializable
+      include ::JSON::Serializable
     end
 
     # Editions by manifest, because the files of a package are often formatted together.

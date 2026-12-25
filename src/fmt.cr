@@ -2,6 +2,7 @@
 
 require "./fmt/asciidoc"
 require "./fmt/crystal"
+require "./fmt/json"
 require "./fmt/man"
 require "./fmt/markdown"
 require "./fmt/restructured_text"
