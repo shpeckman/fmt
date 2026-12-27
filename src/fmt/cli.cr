@@ -14,7 +14,8 @@ module Fmt
       Formats Markdown, reStructuredText, AsciiDoc, man page, Crystal and JSON files in place, and Rust, C, C++,
       fish, Python, Zig, Go, shell, JavaScript and TypeScript files with the formatter of the language, if it is
       installed. In a folder, formats all of these files that `.gitignore` does not hide, also in the folders below it.
-      Without a file, or for `-`, formats standard input to standard output.
+      Without a file or folder, formats the current folder, or what is piped in to standard output. `-` stands for
+      standard input.
 
       TEXT
 
@@ -38,6 +39,9 @@ module Fmt
     # The path that stands for standard input, and the file type it is taken for without `--type`.
     private STANDARD_INPUT      = "-"
     private STANDARD_INPUT_TYPE = ".md"
+
+    # The path to format if none is given and nothing is piped in.
+    private CURRENT_FOLDER = "."
 
     # Exit statuses. `--check` tells files to format from errors by them.
     private SUCCESS     = 0
@@ -83,7 +87,7 @@ module Fmt
         return SUCCESS
       end
 
-      paths << STANDARD_INPUT if paths.empty?
+      paths << default_path(input, type) if paths.empty?
       status = SUCCESS
       # Text typed as standard input would mix with the progress line.
       visible = Progress.supported?(error) && !paths.includes?(STANDARD_INPUT)
@@ -117,6 +121,19 @@ module Fmt
         error.puts "fmt: #{command} is not installed (#{count} #{count == 1 ? "file" : "files"})"
       end
       status
+    end
+
+    # Returns the path to format if none is given. `--type` applies to files only, so it always means standard input.
+    private def self.default_path(input : IO, type : String?) : String
+      type || piped?(input) ? STANDARD_INPUT : CURRENT_FOLDER
+    end
+
+    # Returns whether *input* may hold text to format. A terminal and `/dev/null` are character devices.
+    private def self.piped?(input : IO) : Bool
+      return true unless input.is_a?(IO::FileDescriptor)
+      !input.info.type.character_device?
+    rescue IO::Error
+      true # Reading a closed standard input reports the error.
     end
 
     private def self.find(paths : Array(String), excluded : Array(String), type : String?) : Files

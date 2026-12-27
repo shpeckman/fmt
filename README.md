@@ -39,10 +39,10 @@ make uninstall               # same PREFIX
 ## Usage
 
 ```sh
+fmt                          # format all files in this folder and the folders below it
 fmt README.md docs/usage.md  # format files in place, print the changed ones
-fmt .                        # format all files in this folder and the folders below it
 fmt --check README.md        # change nothing, exit 1 if the file needs formatting
-fmt --exclude 'spec/data' .  # leave out what matches
+fmt --exclude 'spec/data'    # leave out what matches
 fmt < draft.md               # format standard input to standard output
 fmt --type rst < draft.rst   # the same for reStructuredText
 ```
@@ -60,6 +60,10 @@ fmt --type rst < draft.rst   # the same for reStructuredText
 | 0      | done; with `--check`, everything is formatted |
 | 1      | with `--check`, something needs formatting    |
 | 2      | a wrong flag, or a file that failed           |
+
+Without a file or folder, `fmt` formats the current folder, as `fmt .` does. If a file or pipe is connected to standard input, or
+with `--type`, it formats standard input instead. In scripts and CI, where standard input may be an empty pipe, write `fmt .`.
+`fmt -` always reads standard input.
 
 ### Folders
 
