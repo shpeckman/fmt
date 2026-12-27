@@ -8,9 +8,13 @@ private TABLE   = "| a | b |\n|-|-|\n| long | c |\n"
 private ALIGNED = "| a    | b |\n|------|---|\n| long | c |\n"
 
 private def cli(args : Array(String), input : String = "") : {Int32, String, String}
+  cli(args, IO::Memory.new(input))
+end
+
+private def cli(args : Array(String), input : IO) : {Int32, String, String}
   output = IO::Memory.new
   error = IO::Memory.new
-  status = Fmt::CLI.run(args, IO::Memory.new(input), output, error)
+  status = Fmt::CLI.run(args, input, output, error)
   {status, output.to_s, error.to_s}
 end
 
@@ -189,6 +193,53 @@ describe Fmt::CLI do
       cli([folder]).should eq({0, "#{path}\n#{page}\n", ""})
       File.read(path).should eq ALIGNED
       cli([folder]).should eq({0, "", ""})
+    end
+  end
+
+  it "formats the current folder without arguments if nothing is piped in" do
+    with_file("a.md", TABLE) do |path|
+      folder = File.dirname(path)
+      Dir.mkdir(File.join(folder, ".git"))
+      Dir.mkdir(File.join(folder, "sub"))
+      File.write(File.join(folder, ".gitignore"), "hidden.md\n")
+      File.write(File.join(folder, "hidden.md"), TABLE)
+      File.write(File.join(folder, "sub", "b.md"), TABLE)
+      File.open(File::NULL) do |input|
+        Dir.cd(folder) do
+          cli(["--check"], input).should eq({1, "a.md\nsub/b.md\n", ""})
+          cli(["--exclude", "sub"], input).should eq({0, "a.md\n", ""})
+          cli(Array(String).new, input).should eq({0, "sub/b.md\n", ""})
+          cli(Array(String).new, input).should eq({0, "", ""})
+        end
+      end
+      File.read(path).should eq ALIGNED
+      File.read(File.join(folder, "hidden.md")).should eq TABLE
+    end
+  end
+
+  it "formats a redirected file or pipe instead of the current folder" do
+    with_file("a.md", TABLE) do |path|
+      Dir.cd(File.dirname(path)) do
+        File.open(path) { |input| cli(Array(String).new, input).should eq({0, ALIGNED, ""}) }
+        IO.pipe do |reader, writer|
+          writer.print TABLE
+          writer.close
+          cli(Array(String).new, reader).should eq({0, ALIGNED, ""})
+        end
+      end
+      File.read(path).should eq TABLE
+    end
+  end
+
+  it "reads standard input for - and --type even if nothing is piped in" do
+    with_file("a.md", TABLE) do |path|
+      File.open(File::NULL) do |input|
+        Dir.cd(File.dirname(path)) do
+          cli(["-"], input).should eq({0, "", ""})
+          cli(["--type", "md"], input).should eq({0, "", ""})
+        end
+      end
+      File.read(path).should eq TABLE
     end
   end
 
